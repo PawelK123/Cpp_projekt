@@ -21,7 +21,7 @@ Dataset loadCSV(const std::string& path) {
     if (!file) throw std::runtime_error("Nie mozna otworzyc: " + path);
     Dataset data;
     std::string line, cell;
-    std::getline(file, line); // Season,Squad,GF,GA,Pts,Possesion,xG
+    std::getline(file, line); 
     while (std::getline(file, line)) {
         if (line.empty() || line == "\r") continue;
         std::stringstream row(line);
@@ -80,7 +80,6 @@ int main() {
         evaluate("Random Forest", test, p3);
         evaluate("XGBoost", test, p4);
 
-        // Osobna tabela dla kazdego modelu, od najwyzszej prognozy punktow.
         const auto printRanking = [&](const std::string& model,
                                       const std::vector<double>& points) {
             std::vector<size_t> order(points.size());
