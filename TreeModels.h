@@ -4,19 +4,15 @@
 #include <string>
 #include <vector>
 
-#include "LinearRegression.h"  // Matrix
+#include "LinearRegression.h"  
 
-// ======================= Drzewo regresyjne =======================
-// Wspólny element lasu losowego i XGBoost.
-// Zysk z podziału węzła (jak w XGBoost dla błędu kwadratowego):
-//   zysk = G_L^2/(n_L + lambda) + G_R^2/(n_R + lambda) - G^2/(n + lambda),
-// gdzie G = suma celów w węźle. Dla lambda = 0 to spadek sumy kwadratów błędów.
+
 struct TreeParams {
     int maxDepth = 4;
     int minSamplesLeaf = 5;
-    int featuresPerSplit = 0;    // 0 = sprawdzaj wszystkie cechy
-    double leafL2Penalty = 0.0;  // lambda z XGBoost; 0 = wartość liścia to średnia
-    double minSplitGain = 0.0;   // gamma z XGBoost
+    int featuresPerSplit = 0;    
+    double leafL2Penalty = 0.0;  
+    double minSplitGain = 0.0;   
 };
 
 class RegressionTree {
@@ -45,9 +41,7 @@ private:
     std::vector<double> gainByFeature_;
 };
 
-// ======================= Las losowy =======================
-// Każde drzewo: próbka bootstrap (losowanie ze zwracaniem) + losowy podzbiór cech
-// w każdym węźle. Predykcja = średnia ze wszystkich drzew.
+
 struct RandomForestParams {
     int treeCount = 500;
     TreeParams treeParams{8, 5, 0, 0.0, 0.0};  // featuresPerSplit = 0 -> liczba cech / 3
@@ -68,10 +62,7 @@ private:
     std::vector<RegressionTree> trees_;
 };
 
-// ======================= XGBoost (gradient boosting) =======================
-// Własna implementacja algorytmu XGBoost dla błędu kwadratowego (bez zewnętrznej biblioteki):
-// start od średniej, każde kolejne płytkie drzewo uczy się reszt (y - aktualna predykcja),
-// liście regularyzowane karą L2, krok uczenia = learningRate, losowanie wierszy i cech.
+
 struct XGBoostParams {
     int roundCount = 300;
     double learningRate = 0.05;
