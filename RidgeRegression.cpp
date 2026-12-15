@@ -20,7 +20,7 @@ void RidgeRegression::fit(const Matrix& features, const std::vector<double>& tar
     const size_t sampleCount = features.size();
     const size_t featureCount = features[0].size();
 
-    // 1. Standaryzacja - konieczna, żeby kara działała jednakowo na wszystkie cechy.
+    
     featureMeans_.assign(featureCount, 0.0);
     featureStdDevs_.assign(featureCount, 0.0);
     for (const auto& row : features) {
@@ -34,15 +34,15 @@ void RidgeRegression::fit(const Matrix& features, const std::vector<double>& tar
     }
     for (size_t feature = 0; feature < featureCount; ++feature) {
         featureStdDevs_[feature] = std::sqrt(featureStdDevs_[feature]);
-        // Cecha stała: po wycentrowaniu same zera, ridge nada jej współczynnik 0.
+    
         if (featureStdDevs_[feature] < 1e-12) featureStdDevs_[feature] = 1.0;
     }
 
-    // 2. Wyraz wolny = średnia celu (niekarany).
+    
     intercept_ = 0.0;
     for (double target : targets) intercept_ += target / sampleCount;
 
-    // 3. Równania normalne z karą: (X^T X + lambda I) w = X^T (y - mean(y)).
+    
     Matrix normalMatrix(featureCount, std::vector<double>(featureCount, 0.0));
     std::vector<double> rightHandSide(featureCount, 0.0);
     std::vector<double> standardizedRow(featureCount);
@@ -62,7 +62,7 @@ void RidgeRegression::fit(const Matrix& features, const std::vector<double>& tar
         normalMatrix[diagonal][diagonal] += ridgeLambda_;  // jedyna różnica względem zwykłej regresji
     }
 
-    // 4. Rozwiązanie układu (dla lambda > 0 macierz jest zawsze odwracalna).
+    
     coefficients_ = linear_algebra::solveLinearSystem(normalMatrix, rightHandSide);
 }
 
@@ -98,7 +98,7 @@ double RidgeRegression::chooseBestLambda(const Matrix& features, const std::vect
     const int sampleCount = static_cast<int>(features.size());
     foldCount = std::clamp(foldCount, 2, sampleCount);
 
-    // Losowy przydział obserwacji do foldów (ten sam dla każdej lambdy).
+    
     std::vector<int> shuffledRows(sampleCount);
     std::iota(shuffledRows.begin(), shuffledRows.end(), 0);
     std::mt19937 randomGenerator(randomSeed);
