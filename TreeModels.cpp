@@ -15,7 +15,6 @@ void validateTrainingData(const Matrix& features, const std::vector<double>& tar
     }
 }
 
-// Ważność cechy = łączny zysk z podziałów po tej cesze, znormalizowany do sumy 1.
 std::vector<double> computeFeatureImportance(const std::vector<RegressionTree>& trees) {
     std::vector<double> totalGain;
     for (const auto& tree : trees) {
@@ -43,9 +42,7 @@ void printImportance(const std::string& modelName, const std::vector<double>& im
     }
 }
 
-}  // namespace
-
-// ======================= Drzewo regresyjne =======================
+}  
 
 double RegressionTree::scoreOf(double targetSum, size_t count) const {
     return targetSum * targetSum / (static_cast<double>(count) + params_.leafL2Penalty);
@@ -71,7 +68,6 @@ int RegressionTree::buildNode(const Matrix& features, const std::vector<double>&
     const size_t minLeaf = static_cast<size_t>(std::max(1, params_.minSamplesLeaf));
     if (depth >= params_.maxDepth || rowCount < 2 * minLeaf) return nodeIndex;
 
-    // Cechy do sprawdzenia: wszystkie albo losowy podzbiór.
     const int featureCount = static_cast<int>(features[0].size());
     std::vector<int> candidateFeatures(featureCount);
     std::iota(candidateFeatures.begin(), candidateFeatures.end(), 0);
@@ -79,8 +75,6 @@ int RegressionTree::buildNode(const Matrix& features, const std::vector<double>&
         std::shuffle(candidateFeatures.begin(), candidateFeatures.end(), randomGenerator);
         candidateFeatures.resize(params_.featuresPerSplit);
     }
-
-    // Szukamy najlepszego podziału: sortujemy wiersze po cesze i sprawdzamy każde miejsce cięcia.
     const double parentScore = scoreOf(targetSum, rowCount);
     double bestGain = params_.minSplitGain;
     int bestFeature = -1;
@@ -106,13 +100,12 @@ int RegressionTree::buildNode(const Matrix& features, const std::vector<double>&
             }
         }
     }
-    if (bestFeature < 0) return nodeIndex;  // brak opłacalnego podziału - liść
+    if (bestFeature < 0) return nodeIndex; 
 
     std::vector<int> leftRows, rightRows;
     for (int row : rowIndices) (features[row][bestFeature] <= bestThreshold ? leftRows : rightRows).push_back(row);
     gainByFeature_[bestFeature] += bestGain;
 
-    // Indeksy, nie referencje: push_back w rekurencji może przenieść wektor nodes_.
     const int leftChild = buildNode(features, targets, leftRows, depth + 1, randomGenerator);
     const int rightChild = buildNode(features, targets, rightRows, depth + 1, randomGenerator);
     nodes_[nodeIndex].isLeaf = false;
@@ -131,8 +124,6 @@ double RegressionTree::predict(const std::vector<double>& featureRow) const {
     }
     return nodes_[nodeIndex].value;
 }
-
-// ======================= Las losowy =======================
 
 void RandomForestRegressor::fit(const Matrix& features, const std::vector<double>& targets) {
     validateTrainingData(features, targets);
@@ -173,8 +164,6 @@ void RandomForestRegressor::printFeatureImportance(const std::vector<std::string
     printImportance("Random Forest", featureImportance(), featureNames);
 }
 
-// ======================= XGBoost =======================
-
 void XGBoostRegressor::fit(const Matrix& features, const std::vector<double>& targets) {
     validateTrainingData(features, targets);
     const int sampleCount = static_cast<int>(features.size());
@@ -194,10 +183,8 @@ void XGBoostRegressor::fit(const Matrix& features, const std::vector<double>& ta
     trees_.clear();
     trees_.reserve(params_.roundCount);
     for (int round = 0; round < params_.roundCount; ++round) {
-        // Reszty = ujemny gradient błędu kwadratowego.
         for (int row = 0; row < sampleCount; ++row) residuals[row] = targets[row] - currentPredictions[row];
 
-        // Losowa podpróbka wierszy (bez zwracania).
         std::shuffle(allRows.begin(), allRows.end(), randomGenerator);
         std::vector<int> sampledRows(allRows.begin(), allRows.begin() + rowsPerTree);
 
