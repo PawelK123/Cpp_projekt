@@ -44,7 +44,7 @@ private:
 
 struct RandomForestParams {
     int treeCount = 500;
-    TreeParams treeParams{8, 5, 0, 0.0, 0.0};  // featuresPerSplit = 0 -> liczba cech / 3
+    TreeParams treeParams{8, 5, 0, 0.0, 0.0};  
     unsigned randomSeed = 42;
 };
 
@@ -54,7 +54,7 @@ public:
     void fit(const Matrix& features, const std::vector<double>& targets);
     double predict(const std::vector<double>& featureRow) const;
     std::vector<double> predictAll(const Matrix& features) const;
-    std::vector<double> featureImportance() const;  // udział każdej cechy, suma = 1
+    std::vector<double> featureImportance() const; 
     void printFeatureImportance(const std::vector<std::string>& featureNames) const;
 
 private:
