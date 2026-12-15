@@ -10,7 +10,7 @@ namespace linear_algebra {
 std::vector<double> solveLinearSystem(Matrix systemMatrix, std::vector<double> rightHandSide) {
     const size_t size = rightHandSide.size();
     for (size_t pivot = 0; pivot < size; ++pivot) {
-        // Częściowy wybór elementu głównego - największy co do modułu w kolumnie.
+       
         size_t bestRow = pivot;
         for (size_t row = pivot + 1; row < size; ++row) {
             if (std::abs(systemMatrix[row][pivot]) > std::abs(systemMatrix[bestRow][pivot])) bestRow = row;
@@ -41,7 +41,7 @@ std::vector<double> solveLinearSystem(Matrix systemMatrix, std::vector<double> r
     return solution;
 }
 
-}  // namespace linear_algebra
+}  
 
 void LinearRegression::fit(const Matrix& features, const std::vector<double>& targets) {
     if (features.empty() || features.size() != targets.size()) {
@@ -53,7 +53,7 @@ void LinearRegression::fit(const Matrix& features, const std::vector<double>& ta
         throw std::runtime_error("LinearRegression: za malo obserwacji na tyle cech - uzyj RidgeRegression");
     }
 
-    // 1. Średnie i odchylenia standardowe cech.
+   
     featureMeans_.assign(featureCount, 0.0);
     featureStdDevs_.assign(featureCount, 0.0);
     for (const auto& row : features) {
@@ -72,11 +72,11 @@ void LinearRegression::fit(const Matrix& features, const std::vector<double>& ta
         }
     }
 
-    // 2. Wyraz wolny = średnia celu (cechy po standaryzacji mają średnią 0).
+   
     intercept_ = 0.0;
     for (double target : targets) intercept_ += target / sampleCount;
 
-    // 3. Równania normalne: (X^T X) w = X^T (y - mean(y)).
+    
     Matrix normalMatrix(featureCount, std::vector<double>(featureCount, 0.0));
     std::vector<double> rightHandSide(featureCount, 0.0);
     std::vector<double> standardizedRow(featureCount);
@@ -93,7 +93,7 @@ void LinearRegression::fit(const Matrix& features, const std::vector<double>& ta
         }
     }
 
-    // 4. Rozwiązanie układu.
+   
     coefficients_ = linear_algebra::solveLinearSystem(normalMatrix, rightHandSide);
 }
 
