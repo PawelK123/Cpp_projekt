@@ -59,7 +59,7 @@ void RidgeRegression::fit(const Matrix& features, const std::vector<double>& tar
         }
     }
     for (size_t diagonal = 0; diagonal < featureCount; ++diagonal) {
-        normalMatrix[diagonal][diagonal] += ridgeLambda_;  // jedyna różnica względem zwykłej regresji
+        normalMatrix[diagonal][diagonal] += ridgeLambda_;  
     }
 
     
